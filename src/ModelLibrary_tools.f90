@@ -47,6 +47,7 @@ use BaRatin_model
 use BaRatinBAC_model
 use GR4J_model
 use Vegetation_model
+use Vegetation_SH_model
 use SWOT_model
 use SuspendedLoad_model
 use SFDTidal_model
@@ -87,6 +88,7 @@ Character(100), parameter, PUBLIC:: &
                     MDL_SFD="MDL_SFD",& ! Stage-Fall-Discharge rating curve
                     MDL_SGD="MDL_SGD",& ! Stage-Gradient-Discharge rating curve
                     MDL_Vegetation="MDL_Vegetation",& ! Rating curve affected by vegetation
+                    MDL_Vegetation_SH="MDL_Vegetation_SH",& ! Rating curve affected by vegetation
                     MDL_SWOT="MDL_SWOT",& ! Rating curve from space with SWOT
                     MDL_SuspendedLoad="MDL_SuspendedLoad",& ! Suspended Load
                     MDL_SFDTidal="MDL_SFDTidal",& ! Stage-Fall-Discharge rating curve for tidal rivers
@@ -182,6 +184,9 @@ case(MDL_SGD)
 case(MDL_Vegetation)
     call Vegetation_GetParNumber(growthFormula=model%xtra%cs1,nYear=model%xtra%is1,&
                                  npar=npar,err=err,mess=mess)
+case(MDL_Vegetation_SH)
+    call Vegetation_SH_GetParNumber(growthFormula=model%xtra%cs1,nYear=model%xtra%is1,&
+        ControlMatrix=nint(model%xtra%rpm1), npar=npar,err=err,mess=mess)
 case(MDL_SWOT)
     call SWOT_GetParNumber(ID=model%xtra%cs1,npar=npar,err=err,mess=mess)
 case(MDL_SuspendedLoad)
@@ -321,6 +326,13 @@ case(MDL_Vegetation)
                                              tolF=model%xtra%rp1(4),&
                                              itmax=model%xtra%is2),&
                           OUT=Y,Dpar=Dpar,feas=vfeas,err=err,mess=mess)
+case(MDL_Vegetation_SH)
+    call Vegetation_SH_Apply(growthFormula=model%xtra%cs1,&
+        parAffect=model%xtra%cs2,&
+        nYear=model%xtra%is1,&
+        IN=X,theta=theta,&
+        ControlMatrix=nint(model%xtra%rpm1),&
+        OUT=Y,Dpar=Dpar,feas=vfeas,err=err,mess=mess)
 case(MDL_SWOT)
     call SWOT_Apply(ID=model%xtra%cs1,IN=X,theta=theta,OUT=Y(:,1),&
                     feas=vfeas,err=err,mess=mess)
@@ -486,6 +498,8 @@ case(MDL_SGD)
     ! nothing to read
 case(MDL_Vegetation)
     call Vegetation_XtraRead(file=file,xtra=xtra,err=err,mess=mess)
+case(MDL_Vegetation_SH)
+    call Vegetation_SH_XtraRead(file=file,xtra=xtra,err=err,mess=mess)
 case(MDL_SWOT)
     call SWOT_XtraRead(file=file,xtra=xtra,err=err,mess=mess)
 case(MDL_SuspendedLoad)
@@ -569,7 +583,7 @@ integer(mik), intent(out)::err
 character(*),intent(out)::mess
 ! locals
 character(250),parameter::procname='XtraSetup'
-integer(mik)::i
+      integer(mik)::i,ncontrol,nVeg
 
 err=0;mess=''
 
@@ -636,6 +650,23 @@ case(MDL_Vegetation)
             model%DparName(i)='Topt_'//trim(number_string(i))
         enddo
     endif
+case(MDL_Vegetation_SH)
+    model%nState=0
+    ncontrol=size(model%xtra%rpm1,1)   ! declare: integer(mik)::ncontrol, nVeg
+    if(model%xtra%cs1==Growth_Yin1_temporal) then
+        nVeg=1                          ! a1 only
+    else
+        nVeg=model%xtra%is1+1           ! a1 + one Topt per year
+    endif
+    model%nDpar=nVeg+ncontrol         ! + one offset b per control
+    allocate(model%DparName(model%nDpar));allocate(model%StateName(model%nState))
+    model%DparName(1)="a1"
+    do i=2,nVeg
+        model%DparName(i)='Topt_'//trim(number_string(i))
+    enddo
+    do i=1,ncontrol
+        model%DparName(nVeg+i)='b'//trim(number_string(i))
+    enddo
 case(MDL_SWOT)
     model%nDpar=0
     model%nState=0

@@ -24,7 +24,7 @@ use kinds_dmsl_kit ! numeric kind definitions from DMSL
 
 implicit none
 Private
-public :: Vegetation_GetParNumber, Vegetation_Apply, Vegetation_XtraRead,Growth_Yin1_temporal,Vegetation_fNewton
+public :: Vegetation_GetParNumber, Vegetation_Apply, Vegetation_XtraRead,Growth_Yin1_temporal,Vegetation_fNewton,GetNpar_growth,Apply_growth
 
 Character(100), parameter:: & ! Catalogue of growth formulas
                     Growth_Yin1="Growth_Yin1",& ! parameterization based on tm (time of maximum growth rate)

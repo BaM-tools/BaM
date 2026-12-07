@@ -24,7 +24,7 @@ use kinds_dmsl_kit ! numeric kind definitions from DMSL
 implicit none
 Private
 public :: BaRatin_GetParNumber,BaRatin_Apply,BaRatin_XtraRead,&
-          BaRatin_computeQ,CheckControlMatrix
+BaRatin_computeQ,CheckControlMatrix,GetHRange,ApplyContinuity
 
 Contains
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
